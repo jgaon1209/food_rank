@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>급식 평가 시스템</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+    background:#f5f5f5;
+}
+
+h1{
+    text-align:center;
+}
+
+.section{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+input{
+    padding:10px;
+    width:250px;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    cursor:pointer;
+    border:none;
+    border-radius:5px;
+}
+
+.like{
+    background:#4CAF50;
+    color:white;
+}
+
+.dislike{
+    background:#f44336;
+    color:white;
+}
+
+.worldcup-btn{
+    background:#2196F3;
+    color:white;
+}
+
+#ranking ol{
+    padding-left:20px;
+}
+
+#worldcup button{
+    display:block;
+    width:100%;
+    margin:10px 0;
+    font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🍱 급식 평가 시스템</h1>
+
+<div class="section">
+
+<h2>메뉴 평가</h2>
+
+<input
+type="text"
+id="menuInput"
+placeholder="메뉴 이름 입력">
+
+<br><br>
+
+<button class="like" onclick="voteGood()">
+👍 좋아요
+</button>
+
+<button class="dislike" onclick="voteBad()">
+👎 싫어요
+</button>
+
+</div>
+
+<div class="section">
+
+<h2>📊 실시간 랭킹</h2>
+
+<button onclick="showRanking()">
+랭킹 보기
+</button>
+
+<div id="ranking"></div>
+
+</div>
+
+<div class="section">
+
+<h2>🏆 급식 월드컵</h2>
+
+<button class="worldcup-btn" onclick="startWorldcup()">
+월드컵 시작
+</button>
+
+<div id="worldcup"></div>
+
+</div>
+
+<div class="section">
+
+<h2>🏆 월드컵 참가 메뉴</h2>
+
+<ul id="menuList"></ul>
+
+</div>
+
+<script>
+
+// ====================
+// 점수 저장
+// ====================
+
+let scores = {};
+
+// ====================
+// 월드컵 메뉴
+// ====================
+
+let worldcupMenus = [
+"국물떡볶이",
+"순대찜",
+"수제김치함박스테이크",
+"모듬캠핑구이",
+"짜장오리불고기",
+"육전",
+"한우설렁탕",
+"등심탕수육",
+"새우튀김",
+"연어초밥도넛",
+"닭갈비",
+"낙지치즈떡볶음",
+"목살스테이크",
+"모짜치즈핫도그",
+"한반도돈까스",
+"크림소스미트볼"
+];
+
+// ====================
+// 좋아요
+// ====================
+
+function voteGood(){
+
+    let menu =
+    document.getElementById("menuInput")
+    .value.trim();
+
+    if(menu === ""){
+        alert("메뉴를 입력하세요.");
+        return;
+    }
+
+    if(!(menu in scores)){
+        scores[menu] = 0;
+    }
+
+    scores[menu]++;
+
+    alert(menu + " 👍 +1점");
+}
+
+// ====================
+// 싫어요
+// ====================
+
+function voteBad(){
+
+    let menu =
+    document.getElementById("menuInput")
+    .value.trim();
+
+    if(menu === ""){
+        alert("메뉴를 입력하세요.");
+        return;
+    }
+
+    if(!(menu in scores)){
+        scores[menu] = 0;
+    }
+
+    scores[menu]--;
+
+    alert(menu + " 👎 -1점");
+}
+
+// ====================
+// 랭킹
+// ====================
+
+function showRanking(){
+
+    let result =
+    Object.entries(scores)
+    .sort((a,b)=>b[1]-a[1]);
+
+    let html = "<ol>";
+
+    result.forEach((item,index)=>{
+
+        let medal = "";
+
+        if(index===0){
+            medal = "🥇 ";
+        }
+        else if(index===1){
+            medal = "🥈 ";
+        }
+        else if(index===2){
+            medal = "🥉 ";
+        }
+
+        html +=
+        `<li>${medal}${item[0]} (${item[1]}점)</li>`;
+
+    });
+
+    html += "</ol>";
+
+    document.getElementById("ranking")
+    .innerHTML = html;
+}
+
+// ====================
+// 월드컵
+// ====================
+
+let currentRound = [];
+let winners = [];
+
+function startWorldcup(){
+
+    currentRound = [...worldcupMenus];
+
+    currentRound.sort(
+        () => Math.random() - 0.5
+    );
+
+    winners = [];
+
+    nextMatch();
+}
+
+function nextMatch(){
+
+    if(currentRound.length === 1){
+
+        let champion = currentRound[0];
+
+        if(!(champion in scores)){
+            scores[champion] = 0;
+        }
+
+        scores[champion] += 10;
+
+        document.getElementById("worldcup")
+        .innerHTML =
+        `
+        <h2>🎉 우승 🎉</h2>
+        <h1>${champion}</h1>
+        <p>+10점 지급!</p>
+        `;
+
+        return;
+    }
+
+    if(currentRound.length === 0){
+
+        currentRound = winners;
+        winners = [];
+
+        nextMatch();
+        return;
+    }
+
+    let menu1 = currentRound.shift();
+    let menu2 = currentRound.shift();
+
+    document.getElementById("worldcup")
+    .innerHTML =
+    `
+    <h3>원하는 메뉴를 선택하세요</h3>
+
+    <button onclick="chooseMenu('${menu1}')">
+        ${menu1}
+    </button>
+
+    <button onclick="chooseMenu('${menu2}')">
+        ${menu2}
+    </button>
+    `;
+}
+
+function chooseMenu(menu){
+
+    winners.push(menu);
+
+    nextMatch();
+}
+
+// ====================
+// 메뉴 목록 출력
+// ====================
+
+let html = "";
+
+worldcupMenus.forEach(menu => {
+
+    html += `<li>${menu}</li>`;
+
+});
+
+document.getElementById("menuList")
+.innerHTML = html;
+
+</script>
+
+</body>
+</html>
